@@ -1,0 +1,13 @@
+{
+  "regle": "ad-kerberoasting",
+  "source": "SecurityEvent",
+  "horodatage": "2026-12-13T02:14:07Z",
+  "event_id": 4769,
+  "compte": "svc_backup@corp.local",
+  "ip_source": "10.20.4.37",
+  "service_demande": "MSSQLSvc/db01.corp.local:1433",
+  "chiffrement_ticket": "0x17",
+  "statut": "0x0",
+  "nb_tickets_10min": 6,
+  "contexte": "Hors fenetre de maintenance. Le compte svc_backup ne demande habituellement aucun ticket de service a cette heure."
+}

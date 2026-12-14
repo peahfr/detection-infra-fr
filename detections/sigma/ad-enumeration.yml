@@ -1,0 +1,28 @@
+title: Enumeration massive d'objets Active Directory
+id: 4225d5bd-19c2-4236-bd9f-1aadfaf9b232
+status: experimental
+description: >
+  Volume anormal d'acces a l'annuaire depuis un meme hote/compte, typique d'un
+  outil de cartographie type BloodHound/SharpHound (T1087, T1069). A affiner par
+  seuil selon la baseline du domaine.
+references:
+  - https://attack.mitre.org/techniques/T1087/002/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.discovery
+  - attack.t1087.002
+  - attack.t1069.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    AccessMask: '0x100'
+  timeframe: 5m
+  condition: selection | count() by SubjectUserName > 200
+falsepositives:
+  - Serveurs de gestion d'identite, scanners de conformite, outils d'inventaire
+  - A calibrer imperativement sur la baseline locale
+level: medium

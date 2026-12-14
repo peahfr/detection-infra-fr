@@ -1,0 +1,24 @@
+title: Creation d'un service Windows
+id: 15c4df4c-e958-4820-83d8-b5115eb3efd6
+status: stable
+description: >
+  Installation d'un nouveau service (T1543.003), souvent utilise pour la
+  persistance ou l'execution de code apres un deplacement lateral.
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    Provider_Name: 'Service Control Manager'
+    EventID: 7045
+  condition: selection
+falsepositives:
+  - Deploiement logiciel legitime (SCCM, Intune, agents)
+level: low

@@ -1,0 +1,30 @@
+title: DCSync - replication demandee par un principal non-DC
+id: 44e8a804-da75-474b-95e8-d11fe1a1ea22
+status: experimental
+description: >
+  Acces aux droits de replication d'annuaire (DS-Replication-Get-Changes) par un
+  compte qui n'est pas un controleur de domaine - T1003.006. Permet d'extraire
+  les secrets du domaine.
+references:
+  - https://attack.mitre.org/techniques/T1003/006/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.credential_access
+  - attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    Properties|contains:
+      - '1131f6aa-9c07-11d1-f79f-00c04fc2dcd2'
+      - '1131f6ad-9c07-11d1-f79f-00c04fc2dcd2'
+      - '89e95b76-444d-4c62-991a-0facbeda640c'
+  filtre_comptes_machine:
+    SubjectUserName|endswith: '$'
+  condition: selection and not filtre_comptes_machine
+falsepositives:
+  - Comptes de synchronisation (Entra Connect) a mettre en liste blanche
+level: high

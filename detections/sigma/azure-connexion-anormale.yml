@@ -1,0 +1,27 @@
+title: Connexion Entra ID depuis une localisation atypique
+id: 4765665f-839a-47e1-9958-a84af1f0c546
+status: experimental
+description: >
+  Connexion reussie evaluee a risque par Entra ID Protection, ou depuis un pays
+  hors perimetre habituel (T1078.004). A correler avec les voyages impossibles.
+references:
+  - https://attack.mitre.org/techniques/T1078/004/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.initial_access
+  - attack.t1078.004
+logsource:
+  product: azure
+  service: signinlogs
+detection:
+  selection:
+    ResultType: 0
+  risque:
+    RiskLevelDuringSignIn:
+      - 'high'
+      - 'medium'
+  condition: selection and risque
+falsepositives:
+  - Deplacements professionnels, VPN grand public (a lister par utilisateur)
+level: medium

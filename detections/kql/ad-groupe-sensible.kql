@@ -1,0 +1,13 @@
+// Ajout a un groupe AD sensible  | T1098
+// Option A - journaux DC (table SecurityEvent) :
+let groupes = dynamic(["Domain Admins","Enterprise Admins","Schema Admins","Administrators","Administrateurs"]);
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where EventID in (4728, 4732, 4756)
+| where TargetUserName has_any (groupes)
+| project TimeGenerated, Auteur = SubjectUserName, Groupe = TargetUserName, MembreAjoute = MemberName, Computer
+| order by TimeGenerated desc
+// Option B - Defender for Identity :
+// IdentityDirectoryEvents
+// | where ActionType == "Group Membership changed"
+// | where AdditionalFields has_any (groupes)

@@ -1,0 +1,16 @@
+// Kerberoasting - tickets TGS en RC4 (0x17)  | T1558.003
+// Source : connecteur Security Events (table SecurityEvent). Selon le connecteur
+// (legacy vs AMA), TicketEncryptionType peut devoir etre extrait de EventData.
+let periode = 1h;
+SecurityEvent
+| where TimeGenerated > ago(periode)
+| where EventID == 4769
+| where TicketEncryptionType == "0x17"          // RC4
+| where TicketOptions == "0x40810000"
+| where ServiceName !endswith "$"                // exclut les comptes machine
+| where ServiceName != "krbtgt"
+| where Status == "0x0"                           // succes
+| summarize NbTickets = count(), Services = make_set(ServiceName)
+    by Account, IpAddress, bin(TimeGenerated, 10m)
+| where NbTickets > 1
+| order by NbTickets desc

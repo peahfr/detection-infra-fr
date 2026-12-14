@@ -1,0 +1,11 @@
+// Consentement a une application / ajout de credentials a un SP  | T1528 / T1098.001
+AuditLogs
+| where TimeGenerated > ago(24h)
+| where OperationName in (
+    "Consent to application",
+    "Add service principal credentials",
+    "Add app role assignment to service principal")
+| extend Application = tostring(TargetResources[0].displayName)
+| extend Auteur = tostring(InitiatedBy.user.userPrincipalName)
+| project TimeGenerated, OperationName, Application, Auteur, Result
+| order by TimeGenerated desc

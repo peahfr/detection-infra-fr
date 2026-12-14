@@ -1,0 +1,21 @@
+title: Creation d'un compte utilisateur Active Directory
+id: 8d5d12c5-7d49-4901-959e-63081efafc45
+status: stable
+description: Creation d'un compte (T1136.002). A correler avec l'auteur et l'heure.
+references:
+  - https://attack.mitre.org/techniques/T1136/002/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.t1136.002
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4720
+  condition: selection
+falsepositives:
+  - Provisionnement RH legitime (a correler avec l'outil IAM)
+level: low

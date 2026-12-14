@@ -1,0 +1,33 @@
+title: Kerberoasting - demande de ticket TGS en RC4
+id: 5418032a-bd5f-4bad-8e75-11dc1ac4dd60
+status: experimental
+description: >
+  Detecte les demandes de tickets de service (TGS) en chiffrement RC4 (0x17),
+  caracteristiques du Kerberoasting (T1558.003). Le RC4 est privilegie par
+  l'attaquant car le hash se casse hors ligne plus facilement que l'AES.
+references:
+  - https://attack.mitre.org/techniques/T1558/003/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.credential_access
+  - attack.t1558.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4769
+    TicketEncryptionType: '0x17'
+    TicketOptions: '0x40810000'
+  filtre_statut:
+    Status: '0x0'
+  filtre_comptes_machine:
+    ServiceName|endswith: '$'
+  filtre_krbtgt:
+    ServiceName: 'krbtgt'
+  condition: selection and filtre_statut and not (filtre_comptes_machine or filtre_krbtgt)
+falsepositives:
+  - Applications anciennes imposant encore RC4 (a mettre en liste blanche apres inventaire)
+  - Comptes de service legitimes mal configures
+level: medium

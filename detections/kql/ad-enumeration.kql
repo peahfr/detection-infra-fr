@@ -1,0 +1,14 @@
+// Enumeration massive d'objets AD (type BloodHound/SharpHound)  | T1087 / T1069
+// Option A - Defender for Identity (recommandee) :
+IdentityQueryEvents
+| where Timestamp > ago(1h)
+| where ActionType in ("LDAP query", "SAMR query", "DNS query")
+| summarize NbRequetes = count(), Cibles = dcount(QueryTarget)
+    by AccountName, DeviceName, bin(Timestamp, 5m)
+| where NbRequetes > 200          // a calibrer sur la baseline
+| order by NbRequetes desc
+// Option B - sans MDI, via les journaux DC (bruyant, a seuiller) :
+// SecurityEvent
+// | where EventID == 4662 and AccessMask == "0x100"
+// | summarize Nb = count() by Account, bin(TimeGenerated, 5m)
+// | where Nb > 200

@@ -1,0 +1,27 @@
+title: Attribution d'un role Entra ID privilegie
+id: 83e0ca18-7ebb-4261-8d39-1e8c2d9db206
+status: experimental
+description: >
+  Ajout d'un membre a un role a privilege (y compris via PIM, y compris a un
+  service principal) - T1098.003. Surveiller en priorite Global Administrator,
+  Privileged Role Administrator, Application Administrator.
+references:
+  - https://attack.mitre.org/techniques/T1098/003/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.privilege_escalation
+  - attack.t1098.003
+logsource:
+  product: azure
+  service: auditlogs
+detection:
+  selection:
+    OperationName:
+      - 'Add member to role'
+      - 'Add eligible member to role in PIM completed (timebound)'
+      - 'Add eligible member to role in PIM completed (permanent)'
+  condition: selection
+falsepositives:
+  - Attributions planifiees (a correler avec un ticket de changement)
+level: high

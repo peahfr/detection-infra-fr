@@ -1,0 +1,13 @@
+// Connexion Entra ID a risque / localisation atypique  | T1078.004
+// Sentinel : SigninLogs. Sous Defender XDR, utiliser EntraIdSignInEvents
+// (preversion, successeur de AADSignInEventsBeta) - verifier le nom sur le tenant.
+let paysAutorises = dynamic(["FR"]);         // adapter au perimetre
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType == 0                       // connexion reussie
+| extend Pays = tostring(LocationDetails.countryOrRegion)
+| where RiskLevelDuringSignIn in ("high","medium")
+     or Pays !in (paysAutorises)
+| project TimeGenerated, UserPrincipalName, Pays, IPAddress, AppDisplayName,
+          RiskLevelDuringSignIn
+| order by TimeGenerated desc

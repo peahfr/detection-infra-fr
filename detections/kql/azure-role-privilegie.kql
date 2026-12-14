@@ -1,0 +1,12 @@
+// Attribution d'un role Entra ID privilegie (y compris PIM, y compris SP)  | T1098.003
+AuditLogs
+| where TimeGenerated > ago(24h)
+| where OperationName in (
+    "Add member to role",
+    "Add eligible member to role in PIM completed (timebound)",
+    "Add eligible member to role in PIM completed (permanent)")
+| extend Role = tostring(TargetResources[0].displayName)
+| extend Cible = tostring(TargetResources[1].userPrincipalName)
+| extend Auteur = tostring(InitiatedBy.user.userPrincipalName)
+| project TimeGenerated, OperationName, Role, Cible, Auteur
+| order by TimeGenerated desc

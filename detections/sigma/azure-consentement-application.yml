@@ -1,0 +1,27 @@
+title: Consentement a une application Entra ID
+id: 96014765-9693-471a-a470-a28ec2904efd
+status: experimental
+description: >
+  Consentement accorde a une application, ou ajout de credentials a un service
+  principal (T1098.001, T1528). Vecteur de persistance discret dans le cloud.
+references:
+  - https://attack.mitre.org/techniques/T1528/
+author: Pierre-Alexandre Poiraudeau
+date: 2026-12-13
+tags:
+  - attack.persistence
+  - attack.t1098.001
+  - attack.t1528
+logsource:
+  product: azure
+  service: auditlogs
+detection:
+  selection:
+    OperationName:
+      - 'Consent to application'
+      - 'Add service principal credentials'
+      - 'Add app role assignment to service principal'
+  condition: selection
+falsepositives:
+  - Deploiement d'applications SaaS valide par la DSI
+level: medium
