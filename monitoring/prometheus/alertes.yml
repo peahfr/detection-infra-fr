@@ -1,0 +1,65 @@
+groups:
+  - name: analyste-local
+    rules:
+      - alert: vLLMInjoignable
+        expr: up{job="vllm-analyste"} == 0
+        for: 2m
+        labels:
+          severity: critique
+        annotations:
+          resume: "L'analyste local (vLLM) ne repond plus"
+          description: "La cible vLLM est injoignable depuis 2 minutes."
+
+      - alert: FileAttenteElevee
+        expr: vllm:num_requests_waiting > 5
+        for: 5m
+        labels:
+          severity: avertissement
+        annotations:
+          resume: "File d'attente vLLM elevee"
+          description: "Plus de 5 requetes en attente depuis 5 minutes : la carte sature. Decaler les traitements de masse hors heures ouvrees."
+
+      - alert: LatenceTTFTElevee
+        expr: histogram_quantile(0.95, sum(rate(vllm:time_to_first_token_seconds_bucket[5m])) by (le)) > 5
+        for: 10m
+        labels:
+          severity: avertissement
+        annotations:
+          resume: "Delai avant le premier token eleve"
+          description: "Le TTFT p95 depasse 5 s depuis 10 minutes. Prompts trop longs : limiter les suivis, garder les consignes fixes au debut pour le cache."
+
+      - alert: GpuSature
+        expr: nvidia_smi_utilization_gpu_ratio > 0.95
+        for: 10m
+        labels:
+          severity: avertissement
+        annotations:
+          resume: "Carte graphique saturee"
+          description: "Utilisation GPU au-dessus de 95 % depuis 10 minutes."
+
+      - alert: VramElevee
+        expr: nvidia_smi_memory_used_bytes / nvidia_smi_memory_total_bytes > 0.9
+        for: 5m
+        labels:
+          severity: avertissement
+        annotations:
+          resume: "VRAM presque pleine"
+          description: "Plus de 90 % de la VRAM utilisee depuis 5 minutes : risque d'OOM a l'inference."
+
+      - alert: GpuChaud
+        expr: nvidia_smi_temperature_gpu > 85
+        for: 5m
+        labels:
+          severity: avertissement
+        annotations:
+          resume: "Temperature GPU elevee"
+          description: "Carte au-dessus de 85 degres depuis 5 minutes."
+
+      - alert: PreemptionsActives
+        expr: rate(vllm:num_preemptions_total[5m]) > 0
+        for: 10m
+        labels:
+          severity: info
+        annotations:
+          resume: "Preemptions vLLM en cours"
+          description: "vLLM preempte des requetes : la memoire du cache KV est sous pression."

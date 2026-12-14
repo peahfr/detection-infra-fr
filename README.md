@@ -1,5 +1,7 @@
 # detection-infra-fr
 
+[![CI](https://github.com/peahfr/detection-infra-fr/actions/workflows/ci.yml/badge.svg)](https://github.com/peahfr/detection-infra-fr/actions/workflows/ci.yml)
+
 Catalogue de détection **défensif**, en français, pour une infrastructure
 classique : **Active Directory, Microsoft Entra ID / Azure, Fortinet, VM Linux et
 Windows**. Pour chaque phase d'une chaîne d'attaque interne (vocabulaire MITRE
@@ -27,7 +29,9 @@ En option, `analyste-local/` ajoute une couche d'IA **locale** (un modèle open
 source — Qwen2.5-14B par défaut, interchangeable — sur une carte 16 Go, servi par
 vLLM) qui trie les alertes produites par les règles : verdict, mapping ATT&CK,
 pistes de corrélation. Entièrement souverain, l'IA aide au triage mais ne décide
-pas.
+pas. Et `monitoring/` supervise cet analyste en continu (Prometheus + Grafana +
+exporteur GPU) : débit, latence, tokens, charge et VRAM de la carte, avec
+7 alertes prêtes à l'emploi.
 
 ## Contenu
 
@@ -39,7 +43,9 @@ detections/
   fortinet/     Log IDs et filtres syslog FortiGate
 journaux-bruts/ Surveiller avec les journaux natifs, sans SIEM
 analyste-local/ Triage des alertes par IA locale (Qwen2.5-14B / vLLM)
+monitoring/     Superviser l'analyste local : Prometheus + Grafana + GPU
 checklist-dsi.md  Sondes, retention, correlation, auto-evaluation
+tools/ tests/   Verification du depot et tests du triage (CI)
 ```
 
 ## Convertir les règles Sigma vers votre SIEM
@@ -56,6 +62,38 @@ Privilege Escalation / Persistence (comptes, groupes sensibles, rôles Entra
 privilégiés, consentement d'applications), Initial Access (connexions Entra
 atypiques, admin Fortinet), Defense Evasion (changements de configuration
 Fortinet), Lateral Movement et persistance côté VM.
+
+## Vérifier le dépôt
+
+```bash
+pip install pyyaml
+python3 tools/verifier.py            # structure des règles, YAML, JSON, KQL, mapping
+python3 -m unittest discover -s tests
+```
+
+Ces deux commandes tournent à chaque push (`.github/workflows/ci.yml`). Elles
+contrôlent la structure, pas le comportement sur un vrai SIEM : la conversion
+pySigma et l'essai sur données réelles restent à faire dans votre environnement.
+
+## Limites connues
+
+- **Kerberoasting** : la règle cible le RC4 (`0x17`) avec les options de ticket
+  les plus courantes. Un parc déjà en AES ou une demande faite avec d'autres
+  options passe à côté. Complétez par une baseline par compte (première demande
+  vue pour un service donné).
+- **Énumération AD** : l'événement 4662 demande un audit SACL sur l'annuaire
+  (absent par défaut) et il est bruyant ; le seuil de 200 est un point de départ.
+  Avec Defender for Identity, préférez la requête KQL sur `IdentityQueryEvents`.
+  La règle Sigma utilise l'ancienne syntaxe d'agrégation, que certains backends
+  pySigma ne convertissent pas.
+- **Groupes sensibles** : la règle compare des noms de groupes. Un groupe
+  renommé ou imbriqué lui échappe ; les RID (`-512`, `-519`…) sont plus fiables.
+- **Connexion à risque** : `RiskLevelDuringSignIn` suppose Entra ID P2. Sans
+  cette licence, gardez le filtre par pays de la requête KQL.
+- **Analyste local** : les champs d'une alerte viennent des journaux et peuvent
+  être choisis par un attaquant. Le script les encadre par des balises à
+  identifiant aléatoire et le prompt les traite comme des données. Cela réduit
+  le risque d'injection, sans le supprimer : rien n'est fermé sans un humain.
 
 ## Avertissement de version
 
